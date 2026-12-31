@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Selamat Tahun Baru 2027</title>
+<meta name="claude:search" content="Kartu ucapan Happy New Year 2027 dengan animasi kembang api dan hitung mundur ke 1 Januari 2027. Ketuk layar untuk meluncurkan kembang api.">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--langit:#1b0f4a;--senja:#5a1d6e;--emas:#ffd34d;--merah:#ff4f7b;--putih:#fff8ec}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--langit)}
+body{background:linear-gradient(var(--langit) 45%,var(--senja));font-family:Nunito,system-ui,sans-serif;color:var(--putih);cursor:pointer}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+main{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px;box-sizing:border-box;pointer-events:none}
+h1{font:400 clamp(2rem,9vw,4.5rem)/1.1 'Lilita One',Impact,sans-serif;margin:0}
+.tahun{font:400 clamp(6rem,32vw,16rem)/1 'Lilita One',Impact,sans-serif;color:var(--emas);text-shadow:0 .05em 0 var(--merah),0 0 40px #ffd34d80}
+p{max-width:34ch;line-height:1.6;font-size:1.05rem}
+#hitung{font-weight:800;font-size:1.3rem;color:var(--emas)}
+.tahun{animation:denyut 1.2s ease-in-out infinite}
+@keyframes denyut{50%{transform:scale(1.07) rotate(-2deg)}}
+button{pointer-events:auto;font:800 1rem Nunito,system-ui,sans-serif;background:var(--emas);color:var(--langit);border:0;border-radius:99px;padding:12px 24px;margin-top:12px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.tahun{animation:none}}
+#angka{pointer-events:auto;cursor:pointer}
+#harapan{font:400 clamp(1.2rem,5vw,1.8rem)/1.3 'Lilita One',Impact,sans-serif;min-height:2.6em;margin-top:12px;max-width:24ch}
+#angka.zoom{animation:zoom 1.1s ease-in-out}
+@keyframes zoom{45%{transform:scale(1.45)}}
+#harapan.muncul{animation:muncul .9s ease-out .5s both}
+@keyframes muncul{from{opacity:0;transform:translateY(24px) scale(.8);filter:blur(8px)}}
+@media (prefers-reduced-motion:reduce){#angka.zoom,#harapan.muncul{animation:none}}
+h1 span{display:inline-block;white-space:pre;animation:gelombang 1.6s ease-in-out infinite}
+@keyframes gelombang{30%{transform:translateY(-.25em);color:var(--emas)}60%{transform:none}}
+.balon{position:fixed;bottom:-80px;font-size:3rem;pointer-events:none;animation:naik linear forwards}
+@keyframes naik{50%{margin-left:30px}to{transform:translateY(-120vh)}}
+#intro{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:var(--langit);font:400 40vmin 'Lilita One',Impact,sans-serif;color:var(--emas);transition:opacity .6s}
+#intro b{font-weight:400;animation:masuk .9s ease-out both}
+@keyframes masuk{from{transform:scale(2.5);opacity:0}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<main>
+  <h1>Happy New Year</h1>
+  <div class="tahun" id="angka" role="button" tabindex="0">2027</div>
+  <div id="harapan" aria-live="polite">👆 Klik angkanya!</div>
+  <p>Semoga tahun baru membawa kesehatan, rezeki, dan banyak alasan untuk bahagia. 🎉</p>
+  <div id="hitung"></div>
+  <p><small>Ketuk layar untuk menyalakan kembang api</small></p>
+  <button id="suara">🔊 Nyalakan suara</button>
+</main>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+let p=[];
+function ukuran(){c.width=innerWidth;c.height=innerHeight}
+ukuran();addEventListener('resize',ukuran);
+let ac,roket=[];
+const tombol=document.getElementById('suara');
+tombol.addEventListener('pointerdown',e=>e.stopPropagation());
+tombol.onclick=()=>{
+  if(ac){ac.close();ac=null;tombol.textContent='🔊 Nyalakan suara';return}
+  ac=new (window.AudioContext||window.webkitAudioContext)();
+  tombol.textContent='🔇 Matikan suara';dor();
+};
+function dor(){
+  if(!ac)return;
+  const n=ac.sampleRate*.6,buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
+  const src=ac.createBufferSource(),f=ac.createBiquadFilter();
+  src.buffer=buf;f.type='lowpass';f.frequency.value=900;
+  src.connect(f).connect(ac.destination);src.start();
+}
+const konfeti=Array.from({length:90},(_,i)=>({x:Math.random(),y:Math.random(),v:Math.random()*2+1,w:`hsl(${i*47%360},95%,62%)`}));
+function ledak(a,b){
+  dor();
+  const h=Math.random()*360;
+  for(let i=0;i<110;i++){
+    const s=Math.random()*5+1,r=Math.random()*Math.PI*2;
+    p.push({x:a,y:b,vx:Math.cos(r)*s,vy:Math.sin(r)*s,u:1,w:`hsl(${h+Math.random()*40},100%,65%)`});
+  }
+}
+const acak=()=>roket.push({x:Math.random()*c.width,y:c.height,t:c.height*(.1+Math.random()*.45)});
+addEventListener('pointerdown',e=>ledak(e.clientX,e.clientY));
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(acak,450);
+acak();
+(function gambar(){
+  x.clearRect(0,0,c.width,c.height);
+  p=p.filter(q=>q.u>0);
+  x.globalAlpha=1;
+  roket=roket.filter(k=>{
+    k.y-=11;x.fillStyle='#ffd34d';x.fillRect(k.x-2,k.y,4,18);
+    if(k.y>k.t)return true;
+    ledak(k.x,k.y);return false;
+  });
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)for(const k of konfeti){
+    k.y=(k.y+k.v/c.height)%1;
+    x.fillStyle=k.w;x.fillRect(k.x*c.width+Math.sin(k.y*30)*12,k.y*c.height,6,10);
+  }
+  for(const q of p){
+    q.x+=q.vx;q.y+=q.vy;q.vx*=.97;q.vy=q.vy*.97+.05;q.u-=.012;
+    x.globalAlpha=Math.max(q.u,0);x.strokeStyle=q.w;x.lineWidth=3;
+    x.beginPath();x.moveTo(q.x,q.y);x.lineTo(q.x-q.vx*3,q.y-q.vy*3);x.stroke();
+  }
+  requestAnimationFrame(gambar);
+})();
+const kata=['New year, new me ✨','Semoga sehat selalu 💪','Rezeki lancar, dompet tebal 💰','Semoga impianmu jadi nyata 🌟','Lembaran baru, semangat baru 📖','Bahagia bersama orang tersayang ❤️','Karier makin cemerlang 🚀','New year, new hope 🌈','Tinggalkan yang lalu, sambut yang baru 🎊'];
+let ke=0;
+const angka=document.getElementById('angka');
+function buka(){
+  const h=document.getElementById('harapan');
+  h.textContent=kata[ke++%kata.length];
+  angka.classList.remove('zoom');h.classList.remove('muncul');
+  void h.offsetWidth;
+  angka.classList.add('zoom');h.classList.add('muncul');
+  const r=angka.getBoundingClientRect();
+  ledak(r.left+r.width/2,r.top+r.height/2);
+}
+angka.addEventListener('pointerdown',e=>e.stopPropagation());
+angka.addEventListener('click',buka);
+angka.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();buka()}});
+const target=new Date(2027,0,1);
+function hitung(){
+  const s=Math.floor((target-new Date())/1000),el=document.getElementById('hitung');
+  if(s<=0){el.textContent='Selamat Tahun Baru! 🥳';return}
+  const d=Math.floor(s/86400),j=Math.floor(s/3600)%24,m=Math.floor(s/60)%60;
+  el.textContent=(d?d+' hari ':'')+`${j} jam ${m} menit ${s%60} detik lagi`;
+}
+hitung();setInterval(hitung,1000);
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const h1=document.querySelector('h1');
+  h1.setAttribute('aria-label',h1.textContent);
+  h1.innerHTML=[...h1.textContent].map((t,i)=>`<span aria-hidden="true" style="animation-delay:${i*.09}s">${t}</span>`).join('');
+  const intro=document.createElement('div');
+  intro.id='intro';document.body.append(intro);
+  let n=3,otomatis;
+  const jadwal=()=>{clearInterval(otomatis);otomatis=setInterval(buka,4000)};
+  (function mundur(){
+    if(n){intro.innerHTML=`<b>${n--}</b>`;setTimeout(mundur,900);return}
+    intro.style.opacity=0;setTimeout(()=>intro.remove(),600);
+    for(let i=0;i<12;i++)acak();
+    buka();jadwal();
+  })();
+  angka.addEventListener('click',jadwal);
+  setInterval(()=>{
+    if(document.hidden)return;
+    const b=document.createElement('span');
+    b.className='balon';b.textContent=['🎈','🎉','✨','🎁'][Math.random()*4|0];
+    b.style.left=Math.random()*90+'%';b.style.animationDuration=5+Math.random()*4+'s';
+    b.onanimationend=()=>b.remove();
+    document.body.insertBefore(b,document.querySelector('main'));
+  },700);
+}
+</script>
+</body>
+</html>
